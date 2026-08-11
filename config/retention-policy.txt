@@ -1,0 +1,8 @@
+# Set retention to 30 days
+aws logs put-retention-policy \
+  --log-group-name /aws/application/api \
+  --retention-in-days 30
+ 
+# Verify
+aws logs describe-log-groups \
+  --log-group-name-prefix /aws/application/api
