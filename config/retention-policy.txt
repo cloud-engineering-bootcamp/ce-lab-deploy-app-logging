@@ -1,0 +1,25 @@
+  # Set retention to 30 days
+aws logs put-retention-policy \
+  --log-group-name /aws/application/api \
+  --retention-in-days 30
+ 
+# Verify
+aws logs describe-log-groups \
+  --log-group-name-prefix /aws/application/api
+{
+    "logGroups": [
+        {
+            "logGroupName": "/aws/application/api",
+            "creationTime": 1786442230706,
+            "retentionInDays": 30,
+            "metricFilterCount": 0,
+            "arn": "arn:aws:logs:us-east-1:203637464233:log-group:/aws/application/api:*",
+            "storedBytes": 0,
+            "logGroupClass": "STANDARD",
+            "logGroupArn": "arn:aws:logs:us-east-1:203637464233:log-group:/aws/application/api",
+            "deletionProtectionEnabled": false,
+            "bearerTokenAuthenticationEnabled": false
+        }
+    ]
+}
+(END)

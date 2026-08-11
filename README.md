@@ -1,8 +1,8 @@
 # Lab M6.01 - Deploy Application with Logging Configuration
 
-**Repository:** [https://github.com/cloud-engineering-bootcamp/ce-lab-deploy-app-logging](https://github.com/cloud-engineering-bootcamp/ce-lab-deploy-app-logging)
+**Repository:[github.com/HafizAQ/ce-lab-deploy-app-logging](https://github.com/HafizAQ/ce-lab-deploy-app-logging)**
 
-**Activity Type:** Individual  
+**Activity Type:** Individual
 **Estimated Time:** 45 minutes
 
 ## Learning Objectives
@@ -18,6 +18,7 @@
 Deploy a simple workload (web application) with properly configured structured logging that sends logs to CloudWatch Logs.
 
 **Success Criteria:**
+
 - Application emits structured JSON logs
 - Logs appear in CloudWatch Logs
 - Can query logs with Logs Insights
@@ -44,11 +45,12 @@ aws logs tail /aws/application/api --follow
 
 **Submission Type:** GitHub Repository
 
-Create a **public** GitHub repository named `ce-lab-app-logging-config` containing:
+Create a **public** GitHub repository named `ce-lab-deploy-app-logging` containing:
 
 ### Required Files
 
 **1. README.md**
+
 - Overview of logging configuration
 - Steps to deploy and configure
 - How to verify logs are working
@@ -56,26 +58,31 @@ Create a **public** GitHub repository named `ce-lab-app-logging-config` containi
 - Challenges faced and solutions
 
 **2. Application Code** (`app/`)
+
 - Simple web application with structured logging
 - Python, Node.js, or language of choice
 - Include example log output
 
 **3. CloudWatch Configuration** (`config/`)
+
 - `cloudwatch-agent-config.json` - Agent configuration
 - `log-group-config.txt` - Log group details
 - `retention-policy.txt` - Retention settings
 
 **4. Screenshots** (`screenshots/`)
+
 - CloudWatch log group created
 - Log streams with data
 - Logs Insights query results
 - Application running
 
 **5. Log Examples** (`examples/`)
+
 - `sample-logs.json` - Example structured log entries
 - `queries.txt` - CloudWatch Logs Insights queries you tested
 
 ### Repository Structure
+
 ```
 ce-lab-app-logging-config/
 ├── README.md
@@ -134,7 +141,7 @@ app = Flask(__name__)
 @app.route('/')
 def index():
     correlation_id = request.headers.get('X-Correlation-ID', str(uuid.uuid4()))
-    
+  
     logger.info(
         "request_received",
         correlation_id=correlation_id,
@@ -142,7 +149,7 @@ def index():
         method=request.method,
         ip=request.remote_addr
     )
-    
+  
     return {"message": "Hello World", "correlation_id": correlation_id}
 
 @app.route('/health')
@@ -154,7 +161,7 @@ def health():
 def create_order():
     correlation_id = str(uuid.uuid4())
     data = request.get_json()
-    
+  
     logger.info(
         "order_created",
         correlation_id=correlation_id,
@@ -163,7 +170,7 @@ def create_order():
         items=data.get('items', 0),
         user_id=data.get('user_id')
     )
-    
+  
     return {"status": "created", "correlation_id": correlation_id}
 
 if __name__ == '__main__':
@@ -172,6 +179,7 @@ if __name__ == '__main__':
 ```
 
 **Requirements:**
+
 ```
 # requirements.txt
 flask
@@ -243,6 +251,7 @@ app.listen(PORT, () => {
 ### Part 2: Install CloudWatch Logs Agent (10 min)
 
 **Install Agent:**
+
 ```bash
 # Download
 wget https://s3.amazonaws.com/amazoncloudwatch-agent/ubuntu/amd64/latest/amazon-cloudwatch-agent.deb
@@ -255,6 +264,7 @@ sudo dpkg -i -E ./amazon-cloudwatch-agent.deb
 ```
 
 **Create IAM Role:**
+
 ```bash
 # Create policy
 cat > cloudwatch-logs-policy.json <<EOF
@@ -289,6 +299,7 @@ aws iam attach-role-policy \
 ### Part 3: Configure CloudWatch Agent (10 min)
 
 **Configuration File:**
+
 ```json
 {
   "logs": {
@@ -310,6 +321,7 @@ aws iam attach-role-policy \
 ```
 
 **Save and Start Agent:**
+
 ```bash
 # Save config
 sudo mkdir -p /opt/aws/amazon-cloudwatch-agent/etc/
@@ -327,6 +339,7 @@ sudo /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl \
 ### Part 4: Generate Logs and Verify (10 min)
 
 **Generate Traffic:**
+
 ```bash
 # Start application
 python3 app/server.py
@@ -345,6 +358,7 @@ done
 ```
 
 **Verify in CloudWatch:**
+
 ```bash
 # List log groups
 aws logs describe-log-groups
@@ -367,6 +381,7 @@ aws logs get-log-events \
 **Query Examples:**
 
 **Find all order_created events:**
+
 ```
 fields @timestamp, @message
 | filter event = "order_created"
@@ -375,6 +390,7 @@ fields @timestamp, @message
 ```
 
 **Calculate average order amount:**
+
 ```
 fields amount
 | filter event = "order_created"
@@ -382,6 +398,7 @@ fields amount
 ```
 
 **Count events by type:**
+
 ```
 fields event
 | stats count() by event
@@ -389,6 +406,7 @@ fields event
 ```
 
 **Find slow requests (if you add duration):**
+
 ```
 fields @timestamp, path, duration_ms
 | filter duration_ms > 1000
@@ -396,6 +414,7 @@ fields @timestamp, path, duration_ms
 ```
 
 **Track requests by correlation ID:**
+
 ```
 fields @timestamp, event, @message
 | filter correlation_id = "your-correlation-id"
@@ -420,23 +439,25 @@ aws logs describe-log-groups \
 Answer these in your README:
 
 1. **Why use structured logging instead of plain text?**
+
    - Hint: Think about search and analysis
-
 2. **What sensitive data should never be logged?**
+
    - Hint: PII, credentials, payment info
-
 3. **How does correlation ID help debugging?**
+
    - Hint: Track requests across services
-
 4. **What retention period should you use?**
-   - Hint: Balance compliance needs with cost
 
+   - Hint: Balance compliance needs with cost
 5. **How can you reduce CloudWatch Logs costs?**
+
    - Hint: Log levels, retention, filtering
 
 ## Bonus Challenges
 
 **+5 points each:**
+
 - [ ] Add error logging with stack traces
 - [ ] Implement log filtering (don't send DEBUG to CloudWatch)
 - [ ] Create a custom metric from logs (e.g., order count)
@@ -446,17 +467,20 @@ Answer these in your README:
 ## Troubleshooting
 
 **Issue: Logs not appearing in CloudWatch**
+
 - Check CloudWatch Agent status
 - Verify IAM permissions
 - Check log file path in config
 - Look for agent errors: `/opt/aws/amazon-cloudwatch-agent/logs/`
 
 **Issue: Permission denied**
+
 - Ensure EC2 instance has IAM role
 - Verify role has CloudWatch Logs permissions
 - Check log file permissions
 
 **Issue: Structured logs not parsing**
+
 - Ensure JSON is valid
 - Check timestamp format
 - Verify log format in agent config
