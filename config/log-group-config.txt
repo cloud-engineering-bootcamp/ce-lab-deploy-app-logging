@@ -1,0 +1,14 @@
+# List log groups
+aws logs describe-log-groups
+ 
+# List log streams
+aws logs describe-log-streams --log-group-name /aws/application/api
+ 
+# Tail logs
+aws logs tail /aws/application/api --follow
+ 
+# Get recent events
+aws logs get-log-events \
+  --log-group-name /aws/application/api \
+  --log-stream-name i-your-instance-id \
+  --limit 10

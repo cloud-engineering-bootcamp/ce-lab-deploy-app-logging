@@ -1,0 +1,20 @@
+fields @timestamp, @message
+| filter event = "order_created"
+| sort @timestamp desc
+| limit 20
+
+fields amount
+| filter event = "order_created"
+| stats avg(amount) as avg_order, count() as total_orders
+
+fields event
+| stats count() as event_count by event
+| sort event_count desc
+
+fields @timestamp, path, duration_ms
+| filter duration_ms > 1000
+| sort duration_ms desc
+
+fields @timestamp, event, @message
+| filter correlation_id = "your-correlation-id"
+| sort @timestamp asc
